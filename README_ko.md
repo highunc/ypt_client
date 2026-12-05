@@ -34,9 +34,9 @@
 [GitHub Releases](https://github.com/deveworld/ypt_client/releases)에
 첨부됩니다.
 
-- Linux x64 `.tar.gz` 및 `.sha256`
+- Linux x64 `.zip` 및 `.sha256`
 - Windows x64 `.zip` 및 `.sha256`
-- macOS x64 `.zip` 및 `.sha256`
+- macOS `.zip` 및 `.sha256`
 
 현재 워크플로는 Flutter 빌드 산출물을 패키징합니다. 별도의 코드 서명이나
 notarization 단계는 없습니다.

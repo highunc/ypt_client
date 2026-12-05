@@ -20,7 +20,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest,  platform: linux,   name: ypt_client-linux-x64 }
+          # Oldest supported runner: binaries built against newer GLib headers
+          # need g_once_init_enter_pointer (GLib >= 2.80) at runtime.
+          - { os: ubuntu-22.04,   platform: linux,   name: ypt_client-linux-x64 }
           - { os: windows-latest, platform: windows, name: ypt_client-windows-x64 }
           - { os: macos-latest,   platform: macos,   name: ypt_client-macos }
     runs-on: ${{ matrix.os }}
@@ -48,11 +50,16 @@ jobs:
         run: |
           cd build/linux/x64/release/bundle
           zip -r "$GITHUB_WORKSPACE/${{ matrix.name }}.zip" .
+          cd "$GITHUB_WORKSPACE"
+          sha256sum "${{ matrix.name }}.zip" > "${{ matrix.name }}.zip.sha256"
 
       - name: Package (Windows)
         if: matrix.platform == 'windows'
         shell: pwsh
-        run: Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath "${{ matrix.name }}.zip"
+        run: |
+          Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath "${{ matrix.name }}.zip"
+          $hash = (Get-FileHash -Algorithm SHA256 "${{ matrix.name }}.zip").Hash.ToLowerInvariant()
+          "$hash  ${{ matrix.name }}.zip" | Out-File "${{ matrix.name }}.zip.sha256" -Encoding ascii
 
       - name: Package (macOS)
         if: matrix.platform == 'macos'
@@ -60,11 +67,15 @@ jobs:
           cd build/macos/Build/Products/Release
           APP=$(ls -d *.app | head -1)
           ditto -c -k --keepParent "$APP" "$GITHUB_WORKSPACE/${{ matrix.name }}.zip"
+          cd "$GITHUB_WORKSPACE"
+          shasum -a 256 "${{ matrix.name }}.zip" > "${{ matrix.name }}.zip.sha256"
 
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}
-          path: ${{ matrix.name }}.zip
+          path: |
+            ${{ matrix.name }}.zip
+            ${{ matrix.name }}.zip.sha256
 
   release:
     name: Create Release
@@ -83,5 +94,7 @@ jobs:
         with:
           tag_name: ${{ github.event.inputs.tag || github.ref_name }}
           name: YPT Desktop ${{ github.event.inputs.tag || github.ref_name }}
-          files: dist/*.zip
+          files: |
+            dist/*.zip
+            dist/*.sha256
           generate_release_notes: true

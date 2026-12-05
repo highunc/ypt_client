@@ -36,13 +36,14 @@ interface:
 Prebuilt desktop assets are attached to
 [GitHub Releases](https://github.com/deveworld/ypt_client/releases):
 
-- Linux x64 `.tar.gz` plus `.sha256`
+- Linux x64 `.zip` plus `.sha256`
 - Windows x64 `.zip` plus `.sha256`
-- macOS x64 `.zip` plus `.sha256`
+- macOS `.zip` plus `.sha256`
 
 These are packaged Flutter build outputs. The current workflow does not sign or notarize installers.
 
-You may need libwebkit2gtk-4.1-0
+Linux builds need GTK 3 and WebKitGTK 4.1 at runtime (Debian/Ubuntu:
+`libwebkit2gtk-4.1-0`; Arch: `webkit2gtk-4.1`).
 
 ## Build From Source
 
